@@ -1,0 +1,123 @@
+/* Rendered with brand colors substituted to literal hex values on purpose —
+   CSS custom properties (var()) are not supported by Outlook/many email clients,
+   and this stylesheet gets inlined by premailer for the email variant. */
+body, table, td {
+  font-family: {{ brand.fonts.emailFallback }};
+}
+.email-bg {
+  background-color: {{ brand.colors.lightGray }};
+  padding: 24px 0;
+}
+.card {
+  background-color: {{ brand.colors.white }};
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(108, 78, 255, 0.15);
+}
+.header-accent {
+  background: linear-gradient(90deg, {{ brand.colors.primary }}, {{ brand.colors.pink }});
+  background-color: {{ brand.colors.primary }};
+  font-size: 4px;
+  line-height: 4px;
+}
+.header-cell {
+  background-color: {{ brand.colors.white }};
+  padding: 28px 24px 20px 24px;
+  text-align: center;
+}
+.logo-img {
+  height: 56px;
+  border: 0;
+}
+.tagline {
+  color: {{ brand.colors.gray }};
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 8px;
+}
+.content-cell {
+  padding: 32px 28px;
+}
+.h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: {{ brand.colors.ink }};
+  margin: 0 0 8px 0;
+}
+.date {
+  font-size: 13px;
+  color: {{ brand.colors.gray }};
+  margin: 0 0 20px 0;
+}
+.intro {
+  font-size: 15px;
+  line-height: 1.6;
+  color: {{ brand.colors.ink }};
+  margin: 0 0 24px 0;
+}
+.section-heading {
+  font-size: 20px;
+  font-weight: 600;
+  color: {{ brand.colors.primary }};
+  margin: 28px 0 10px 0;
+}
+.section-body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: {{ brand.colors.ink }};
+  margin: 0 0 16px 0;
+}
+.chart-img {
+  max-width: 100%;
+  border-radius: 16px;
+  margin: 12px 0 20px 0;
+}
+.stat-tile {
+  background: linear-gradient(135deg, {{ brand.colors.lightPurple }}, {{ brand.colors.lightPink }});
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: {{ brand.colors.primary }};
+}
+.stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: {{ brand.colors.ink }};
+  margin-top: 4px;
+}
+.stat-context {
+  font-size: 12px;
+  color: {{ brand.colors.gray }};
+  margin-top: 2px;
+}
+.sources-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: {{ brand.colors.gray }};
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 24px 0 8px 0;
+}
+.source-link {
+  font-size: 13px;
+  color: {{ brand.colors.primary }};
+  text-decoration: none;
+}
+.footer-cell {
+  background-color: {{ brand.colors.lightGray }};
+  padding: 20px 24px;
+  text-align: center;
+}
+.footer-text {
+  font-size: 11px;
+  color: {{ brand.colors.gray }};
+  line-height: 1.6;
+}
+.unsubscribe-link {
+  color: {{ brand.colors.gray }};
+  text-decoration: underline;
+}

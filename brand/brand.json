@@ -1,0 +1,28 @@
+{
+  "name": "Newsly",
+  "tagline": "Smart newsletters. Stronger connections.",
+  "colors": {
+    "primary": "#6C4EFF",
+    "pink": "#FF72B6",
+    "lightPurple": "#B88CFF",
+    "lightPink": "#FFD6E8",
+    "ink": "#1F2937",
+    "gray": "#6B7280",
+    "lightGray": "#E5E7EB",
+    "white": "#FFFFFF"
+  },
+  "fonts": {
+    "heading": "Poppins",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
+    "emailFallback": "'Poppins','Helvetica Neue',Arial,sans-serif"
+  },
+  "typeScale": {
+    "h1": {"size": "36px", "weight": 700},
+    "h2": {"size": "24px", "weight": 600},
+    "h3": {"size": "18px", "weight": 500},
+    "body": {"size": "14px", "weight": 400}
+  },
+  "style": "claymorphism: soft shadows, subtle depth, elevated rounded buttons, smooth corners, gentle gradients",
+  "tone": ["friendly", "smart", "empowering", "trustworthy", "forward-thinking"],
+  "logoPath": "brand/newsly_logo.png"
+}

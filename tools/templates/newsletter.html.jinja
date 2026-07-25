@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>{{ content.subject }}</title>
+{% if google_fonts_url %}<link href="{{ google_fonts_url }}" rel="stylesheet">{% endif %}
+<style>
+{% include "styles/newsletter.css.jinja" %}
+</style>
+</head>
+<body style="margin:0; padding:0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="email-bg">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" class="card">
+        <tr>
+          <td class="header-accent">&nbsp;</td>
+        </tr>
+        <tr>
+          <td class="header-cell">
+            <img src="{{ logo_src }}" alt="{{ brand.name }}" class="logo-img" height="48" width="140">
+            <div class="tagline">{{ brand.tagline }}</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="content-cell">
+            <p class="h1">{{ content.title }}</p>
+            <p class="date">{{ content.date }}</p>
+            <p class="intro">{{ content.intro }}</p>
+
+            {% for section in content.sections %}
+            <p class="section-heading">{{ section.heading }}</p>
+            <div class="section-body">{{ section.body_html | safe }}</div>
+            {% if section.chart_id %}
+            <img src="{{ image_src_map[section.chart_id] }}" alt="{{ section.heading }}" class="chart-img" width="544">
+            {% endif %}
+            {% endfor %}
+
+            {% if content.stat_tiles %}
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                {% for tile in content.stat_tiles %}
+                <td width="{{ 100 // (content.stat_tiles|length) }}%" style="padding:6px;">
+                  {% include "templates/stat_tile.html.jinja" %}
+                </td>
+                {% endfor %}
+              </tr>
+            </table>
+            {% endif %}
+
+            {% if content.sources %}
+            <p class="sources-heading">Sources</p>
+            {% for src in content.sources %}
+            <p style="margin:0 0 4px 0;"><a href="{{ src.url }}" class="source-link">{{ src.title }}</a></p>
+            {% endfor %}
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td class="footer-cell">
+            <p class="footer-text">
+              {{ brand.name }} — {{ brand.tagline }}<br>
+              {{ physical_address }}<br>
+              <a href="mailto:{{ unsubscribe_email }}?subject=unsubscribe" class="unsubscribe-link">Unsubscribe</a>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

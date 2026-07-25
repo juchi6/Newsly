@@ -1,1 +1,7 @@
 python-dotenv
+requests
+jinja2
+premailer
+resend
+google-genai
+pillow
