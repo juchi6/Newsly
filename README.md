@@ -155,7 +155,7 @@ Only needed if you want to use the "Archive" buttons on the generated page.
 
 `brand/brand.json` holds the colors, fonts, and tone every template and every
 AI-generated infographic pulls from. Edit it (and swap `brand/newsly_logo.png`)
-to reskin the whole thing for a different brand.
+to reskin the whole thing for a different brand.   
 
 ## Usage
 
