@@ -56,10 +56,23 @@ def get_credentials():
     return creds
 
 
+def _is_already_archived(service, spreadsheet_id, tab_name, link):
+    """Check column C (link) of the tab for an existing exact match."""
+    result = service.spreadsheets().values().get(
+        spreadsheetId=spreadsheet_id,
+        range=f"{tab_name}!C:C",
+    ).execute()
+    existing_links = {row[0] for row in result.get("values", []) if row}
+    return link in existing_links
+
+
 def append_archive_row(item_type, name, description, link):
-    """Append one row to the Newsletters or Research tab.
+    """Append one row to the Newsletters or Research tab, unless that link is already there.
 
     item_type: "newsletter" | "research"
+    Returns True if a row was appended, False if `link` was already archived
+    (the Sheet itself is the source of truth for dedup, so re-clicking Archive
+    after reopening the page -- with no in-page memory of prior clicks -- is safe).
     Raises ValueError on a bad item_type, or the underlying googleapiclient
     exception on an API/auth failure -- callers (archive_server.py) turn that
     into a 502 rather than swallowing it.
@@ -72,6 +85,9 @@ def append_archive_row(item_type, name, description, link):
     creds = get_credentials()
     service = build("sheets", "v4", credentials=creds)
 
+    if _is_already_archived(service, spreadsheet_id, tab_name, link):
+        return False
+
     archived_at = datetime.datetime.now().isoformat(timespec="seconds")
     service.spreadsheets().values().append(
         spreadsheetId=spreadsheet_id,
@@ -80,3 +96,4 @@ def append_archive_row(item_type, name, description, link):
         insertDataOption="INSERT_ROWS",
         body={"values": [[name, description, link, archived_at]]},
     ).execute()
+    return True
