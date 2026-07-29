@@ -73,10 +73,13 @@ def _render_variant(content, brand, mode):
         logo_src = _b64_data_uri(logo_path)
         image_src_map = {img["id"]: _b64_data_uri(img["path"]) for img in infographics}
         google_fonts_url = brand["fonts"].get("googleFontsUrl")
+        # Read at render time (not import time) so a .env change is picked up on the next
+        # render without restarting anything -- must match archive_server.py's own port.
+        archive_port = int(os.environ.get("ARCHIVE_SERVER_PORT") or 8765)
         html = template.render(
             content=content, brand=brand, logo_src=logo_src, image_src_map=image_src_map,
             google_fonts_url=google_fonts_url, physical_address=physical_address,
-            unsubscribe_email=unsubscribe_email,
+            unsubscribe_email=unsubscribe_email, archive_port=archive_port,
         )
         return html  # real webpage -- no premailer, JS/hover/grid must survive as-is
 

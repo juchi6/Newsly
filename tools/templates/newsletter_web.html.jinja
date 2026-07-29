@@ -78,10 +78,19 @@
       <div class="article-eyebrow">Article {{ '%02d' % loop.index }}</div>
       <h2 class="article-heading">{{ section.heading }}</h2>
       <div class="article-excerpt">{{ section.body_html | safe }}</div>
-      <button type="button" class="read-more-btn" data-toggle="expand">
-        <span class="label">Read more</span>
-        <span class="arrow">&#8595;</span>
-      </button>
+      <div class="article-actions">
+        <button type="button" class="read-more-btn" data-toggle="expand">
+          <span class="label">Read more</span>
+          <span class="arrow">&#8595;</span>
+        </button>
+        {# tojson escapes independently of the environment's autoescape=False setting --
+           safe to embed in this single-quoted attribute even if the heading has quotes/HTML. #}
+        <button type="button" class="archive-btn" data-archive-anchor="section-{{ loop.index0 }}"
+                data-archive-payload='{{ {"type": "newsletter", "name": section.heading, "description": (section.body_html | striptags | truncate(160))} | tojson }}'>
+          <span class="label">Archive</span>
+          <span class="archive-tooltip" role="status" aria-live="polite"></span>
+        </button>
+      </div>
     </div>
   </article>
   {% endfor %}
@@ -110,7 +119,14 @@
   <h2 class="article-heading">Sources</h2>
   <ul class="sources-list">
     {% for src in content.sources %}
-    <li><a href="{{ src.url }}" class="source-link" target="_blank" rel="noopener">{{ src.title }}</a></li>
+    <li class="source-row">
+      <a href="{{ src.url }}" class="source-link" target="_blank" rel="noopener">{{ src.title }}</a>
+      <button type="button" class="archive-icon-btn" aria-label="Save source to Research sheet"
+              data-archive-payload='{{ {"type": "research", "name": src.title, "description": "", "link": src.url} | tojson }}'>
+        <span class="icon">&#128190;</span>
+        <span class="archive-tooltip" role="status" aria-live="polite"></span>
+      </button>
+    </li>
     {% endfor %}
   </ul>
 </section>
@@ -144,10 +160,83 @@
 
   document.querySelectorAll('.read-more-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var excerpt = btn.parentElement.querySelector('.article-excerpt');
+      var excerpt = btn.closest('.article-content').querySelector('.article-excerpt');
       var expanded = excerpt.classList.toggle('expanded');
       btn.classList.toggle('is-expanded', expanded);
       btn.querySelector('.label').textContent = expanded ? 'Show less' : 'Read more';
+    });
+  });
+
+  var ARCHIVE_PORT = {{ archive_port }};
+
+  function showTooltip(btn, message) {
+    var tip = btn.querySelector('.archive-tooltip');
+    if (!tip) return;
+    tip.textContent = message;
+    tip.classList.add('visible');
+    setTimeout(function () { tip.classList.remove('visible'); }, 4000);
+  }
+
+  function setArchiveState(btn, state, message) {
+    btn.classList.remove('is-loading', 'is-success', 'is-error');
+    var label = btn.querySelector('.label');
+    if (state === 'loading') {
+      btn.disabled = true;
+      btn.classList.add('is-loading');
+      if (label) label.textContent = 'Archiving…';
+    } else if (state === 'success') {
+      btn.disabled = true;
+      btn.classList.add('is-success');
+      if (label) label.textContent = 'Archived ✓';
+    } else if (state === 'error') {
+      btn.disabled = false;
+      btn.classList.add('is-error');
+      if (label) label.textContent = 'Retry';
+      showTooltip(btn, message || 'Something went wrong');
+      setTimeout(function () {
+        if (btn.classList.contains('is-error')) {
+          btn.classList.remove('is-error');
+          if (label) label.textContent = 'Archive';
+        }
+      }, 4000);
+    } else {
+      btn.disabled = false;
+      if (label) label.textContent = 'Archive';
+    }
+  }
+
+  function archiveItem(btn, payload) {
+    setArchiveState(btn, 'loading');
+    fetch('http://127.0.0.1:' + ARCHIVE_PORT + '/archive', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok) {
+          setArchiveState(btn, 'success');
+        } else {
+          setArchiveState(btn, 'error', data.message || ('Server error (' + res.status + ')'));
+        }
+      });
+    }).catch(function () {
+      setArchiveState(btn, 'error', 'Archive server not running');
+    });
+  }
+
+  document.querySelectorAll('.archive-btn, .archive-icon-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var payload;
+      try {
+        payload = JSON.parse(btn.dataset.archivePayload);
+      } catch (e) {
+        setArchiveState(btn, 'error', 'Bad archive payload');
+        return;
+      }
+      if (btn.dataset.archiveAnchor) {
+        payload.link = location.href.split('#')[0] + '#' + btn.dataset.archiveAnchor;
+      }
+      archiveItem(btn, payload);
     });
   });
 })();

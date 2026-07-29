@@ -53,7 +53,9 @@ user explicitly asks for a send, and only after they've seen a preview.
    `.tmp/newsletter_email_<slug>.html` (cid: references, for sending).
 
 5. **Preview** — surface the `output/*.html` path to the user and stop. Do not
-   proceed to sending without their explicit go-ahead on this specific run.
+   proceed to sending without their explicit go-ahead on this specific run. If the
+   user wants to use the Archive buttons on this run, mention starting the archive
+   server (see below) — it's not needed just to view the page.
 
 6. **Recipients** (only if sending) — `python tools/subscribers.py --list` to confirm
    the active list, or use `--to <email>` on the send step for a single test address.
@@ -65,6 +67,32 @@ user explicitly asks for a send, and only after they've seen a preview.
    ```
    This defaults to a dry run (prints what *would* be sent). Only add `--send` once
    the user has confirmed they want the real send to go out.
+
+## Archiving to Google Sheets (optional)
+The standalone webpage has an "Archive" button on every article and a small save
+icon on every source link, letting the user save individual articles/research to a
+Google Sheet as they read. This is **interactive and independent of the pipeline
+above** — it is never part of an automated generation run.
+
+- Precondition: `.env` has `GOOGLE_SHEETS_SPREADSHEET_ID` set, and
+  `python tools/archive_server.py` is running in a separate terminal while the user
+  browses the standalone HTML.
+- First run of `archive_server.py` opens a browser tab for one-time Google consent;
+  after that it refreshes silently via `token.json`.
+
+**One-time setup** (do this once, before the first archive attempt):
+1. Create/select a project in Google Cloud Console; enable the **Google Sheets API**.
+2. Configure the OAuth consent screen with your own Google account as the user.
+   Set publishing status to **"In production," not "Testing"** — Testing-status
+   refresh tokens expire after 7 days and force weekly re-consent.
+3. Create an OAuth Client ID, type **"Desktop app"**; download the JSON as
+   `credentials.json` at the repo root (already gitignored).
+4. Create a Google Sheet with two tabs named exactly `Newsletters` and `Research`,
+   each with header row `Name | Description | Link | Archived At`.
+5. Copy the spreadsheet ID from its URL (`.../d/<ID>/edit`) into `.env` as
+   `GOOGLE_SHEETS_SPREADSHEET_ID`.
+6. Run `python tools/archive_server.py` once to trigger the first consent and confirm
+   `token.json` gets created; click one Archive button to confirm a row lands in the sheet.
 
 ## Expected output
 - `output/newsletter_<slug>_<date>.html` — always produced.
@@ -84,3 +112,7 @@ user explicitly asks for a send, and only after they've seen a preview.
   always surface failures explicitly, never report a blanket "sent".
 - **Re-running the same topic same day** — confirm with the user this is an
   intentional resend before running `send_email.py --send` again.
+- **Archive button shows an inline error** — almost always means `archive_server.py`
+  isn't running; tell the user to start it in a separate terminal, not a bug in the
+  newsletter itself. No dedup exists — re-clicking Archive after reopening the page
+  creates a duplicate row, a known accepted gap.

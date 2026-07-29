@@ -383,6 +383,110 @@ main {
 .read-more-btn.is-expanded .arrow {
   transform: rotate(180deg);
 }
+.article-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.article-actions .read-more-btn {
+  margin-top: 0;
+}
+
+/* --- Archive buttons (article rows + source links) --- */
+.archive-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #F5F3FF;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+.archive-btn:hover {
+  border-color: {{ brand.colors.lightPurple }};
+  background: rgba(184, 140, 255, 0.1);
+}
+.archive-btn:disabled {
+  cursor: default;
+}
+.archive-btn.is-loading {
+  opacity: 0.6;
+}
+.archive-btn.is-success {
+  border-color: {{ brand.colors.lightPurple }};
+  background: rgba(184, 140, 255, 0.16);
+  color: #FFFFFF;
+}
+.archive-btn.is-error {
+  border-color: {{ brand.colors.pink }};
+  background: rgba(255, 114, 182, 0.14);
+}
+.archive-icon-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #B4AFC7;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+.archive-icon-btn:hover {
+  border-color: {{ brand.colors.lightPurple }};
+  color: #F5F3FF;
+}
+.archive-icon-btn:disabled {
+  cursor: default;
+}
+.archive-icon-btn.is-loading {
+  opacity: 0.6;
+}
+.archive-icon-btn.is-success {
+  border-color: {{ brand.colors.lightPurple }};
+  background: rgba(184, 140, 255, 0.16);
+  color: #FFFFFF;
+}
+.archive-icon-btn.is-error {
+  border-color: {{ brand.colors.pink }};
+  background: rgba(255, 114, 182, 0.14);
+}
+.archive-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(20, 16, 36, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #F5F3FF;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 5;
+}
+.archive-tooltip.visible {
+  opacity: 1;
+}
 
 /* --- Portal section: circular glow behind the stats band + seal badge --- */
 .portal-section {
@@ -478,7 +582,14 @@ main {
   flex-direction: column;
   gap: 12px;
 }
+.source-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .source-link {
+  flex: 1;
+  min-width: 0;
   display: block;
   font-size: 15px;
   font-weight: 600;

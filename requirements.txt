@@ -5,3 +5,6 @@ premailer
 resend
 google-genai
 pillow
+google-api-python-client
+google-auth-oauthlib
+google-auth-httplib2
