@@ -87,12 +87,15 @@ class ArchiveHandler(BaseHTTPRequestHandler):
             return
 
         try:
-            append_archive_row(item_type, name, description, link)
+            added = append_archive_row(item_type, name, description, link)
         except Exception as exc:
             self._send_json(502, {"status": "error", "message": f"Sheets write failed: {exc}"})
             return
 
-        self._send_json(200, {"status": "ok"})
+        if added:
+            self._send_json(200, {"status": "ok"})
+        else:
+            self._send_json(200, {"status": "duplicate", "message": "Already archived"})
 
     def log_message(self, fmt, *args):
         print(f"[archive_server] {self.address_string()} - {fmt % args}")
