@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ content.subject }}</title>
+{% if google_fonts_url %}<link href="{{ google_fonts_url }}" rel="stylesheet">{% endif %}
+<style>
+{% include "styles/newsletter_web.css.jinja" %}
+</style>
+</head>
+<body>
+<div class="top-glow-line"></div>
+
+<nav class="site-nav">
+  <span class="nav-logo-circle"><img src="{{ logo_src }}" alt="{{ brand.name }}"></span>
+  <div class="nav-tabs" id="nav-tabs">
+    <a href="#intro" class="nav-tab" data-tab="intro">Intro</a>
+    {% for section in content.sections %}
+    <a href="#section-{{ loop.index0 }}" class="nav-tab" data-tab="section-{{ loop.index0 }}">{{ section.heading }}</a>
+    {% endfor %}
+    {% if content.stat_tiles %}<a href="#highlights" class="nav-tab" data-tab="highlights">Highlights</a>{% endif %}
+    {% if content.sources %}<a href="#sources" class="nav-tab" data-tab="sources">Sources</a>{% endif %}
+  </div>
+</nav>
+
+<section class="hero-wrap" id="intro">
+  <div class="hero-glow"></div>
+  <div class="hero">
+    <div class="hero-text">
+      <span class="hero-badge">{{ content.date }}</span>
+      <h1 class="hero-title">{{ content.title }}<span class="hero-title-icon">&#8599;</span></h1>
+      <p class="hero-intro">{{ content.intro }}</p>
+      {% if content.sections %}
+      <a href="#section-0" class="hero-cta">
+        <span>Start reading</span>
+        <span class="cta-icon">&#8594;</span>
+      </a>
+      {% endif %}
+    </div>
+    <div class="hero-visual">
+      {% set hero_image = content.infographics[0] if content.infographics else None %}
+      {% if hero_image and image_src_map.get(hero_image.id) %}
+      <img src="{{ image_src_map[hero_image.id] }}" alt="{{ hero_image.alt or content.title }}">
+      {% else %}
+      <div class="hero-visual-placeholder"><img src="{{ logo_src }}" alt="{{ brand.name }}"></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if content.sections|length > 1 %}
+<div class="browse-strip">
+  {% for section in content.sections %}
+  <a href="#section-{{ loop.index0 }}" class="browse-tile">
+    {% if section.infographic_id and image_src_map.get(section.infographic_id) %}
+    <img src="{{ image_src_map[section.infographic_id] }}" alt="{{ section.heading }}">
+    {% else %}
+    <div class="browse-placeholder">{{ '%02d' % loop.index }}</div>
+    {% endif %}
+    <span class="browse-tile-label">{{ section.heading }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>
+  {% for section in content.sections %}
+  <article class="article-row{{ ' reverse' if loop.index0 is odd else '' }}" id="section-{{ loop.index0 }}">
+    <div class="article-media">
+      {% if section.infographic_id and image_src_map.get(section.infographic_id) %}
+      <img src="{{ image_src_map[section.infographic_id] }}" alt="{{ section.heading }}">
+      {% else %}
+      <div class="media-placeholder">{{ '%02d' % loop.index }}</div>
+      {% endif %}
+    </div>
+    <div class="article-content">
+      <div class="article-eyebrow">Article {{ '%02d' % loop.index }}</div>
+      <h2 class="article-heading">{{ section.heading }}</h2>
+      <div class="article-excerpt">{{ section.body_html | safe }}</div>
+      <button type="button" class="read-more-btn" data-toggle="expand">
+        <span class="label">Read more</span>
+        <span class="arrow">&#8595;</span>
+      </button>
+    </div>
+  </article>
+  {% endfor %}
+</main>
+
+{% if content.stat_tiles %}
+<section class="portal-section" id="highlights">
+  <div class="portal-glow"></div>
+  <div class="stats-band">
+    <div class="stats-inner">
+      {% for tile in content.stat_tiles %}
+      <div class="stat-item">
+        <div class="stat-value">{{ tile.value }}</div>
+        <div class="stat-label">{{ tile.label }}</div>
+        {% if tile.context %}<div class="stat-context">{{ tile.context }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="portal-badge"><img src="{{ logo_src }}" alt="{{ brand.name }}"></div>
+</section>
+{% endif %}
+
+{% if content.sources %}
+<section class="sources-section" id="sources">
+  <h2 class="article-heading">Sources</h2>
+  <ul class="sources-list">
+    {% for src in content.sources %}
+    <li><a href="{{ src.url }}" class="source-link" target="_blank" rel="noopener">{{ src.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<footer class="site-footer">
+  {{ brand.name }} — {{ brand.tagline }}<br>
+  {{ physical_address }}<br>
+  <a href="mailto:{{ unsubscribe_email }}?subject=unsubscribe" class="unsubscribe-link">Unsubscribe</a>
+</footer>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.nav-tab'));
+  var sections = tabs.map(function (t) {
+    return document.getElementById(t.getAttribute('data-tab'));
+  });
+  function setActive(id) {
+    tabs.forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-tab') === id);
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+    sections.forEach(function (s) { if (s) observer.observe(s); });
+  }
+
+  document.querySelectorAll('.read-more-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var excerpt = btn.parentElement.querySelector('.article-excerpt');
+      var expanded = excerpt.classList.toggle('expanded');
+      btn.classList.toggle('is-expanded', expanded);
+      btn.querySelector('.label').textContent = expanded ? 'Show less' : 'Read more';
+    });
+  });
+})();
+</script>
+</body>
+</html>

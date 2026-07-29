@@ -33,8 +33,8 @@
             {% for section in content.sections %}
             <p class="section-heading">{{ section.heading }}</p>
             <div class="section-body">{{ section.body_html | safe }}</div>
-            {% if section.chart_id %}
-            <img src="{{ image_src_map[section.chart_id] }}" alt="{{ section.heading }}" class="chart-img" width="544">
+            {% if section.infographic_id and image_src_map.get(section.infographic_id) %}
+            <img src="{{ image_src_map[section.infographic_id] }}" alt="{{ section.heading }}" class="chart-img" width="544">
             {% endif %}
             {% endfor %}
 
