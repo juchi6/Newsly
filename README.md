@@ -177,8 +177,6 @@ python tools/send_email.py --html-file .tmp/newsletter_email_<slug>.html \
 
 ## Known gaps
 
-- Archiving has no de-duplication — reopening the page and re-clicking Archive
-  creates a duplicate row.
 - Research source citations only carry a title + URL (no snippet), so archived
   "Research" rows have an empty description column.
 - No hosted one-click unsubscribe — the footer's unsubscribe link is a `mailto:`

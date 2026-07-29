@@ -215,6 +215,7 @@
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (res.ok) {
           setArchiveState(btn, 'success');
+          if (data.status === 'duplicate') showTooltip(btn, 'Already archived');
         } else {
           setArchiveState(btn, 'error', data.message || ('Server error (' + res.status + ')'));
         }
